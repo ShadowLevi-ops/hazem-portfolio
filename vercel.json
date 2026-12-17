@@ -1,5 +1,5 @@
 {
-  "installCommand": "(git lfs pull || true) && npm install",
+  "installCommand": "(git lfs pull || true) && node ./scripts/verify-lfs-assets.mjs && npm install",
   "redirects": [
     {
       "source": "/:path*",
