@@ -10,6 +10,8 @@ import { CaseStudiesSection } from '@/components/case-studies-section';
 import { ServicesSection } from '@/components/services-section';
 import { LightboxVideoPlayer } from '@/components/lightbox-video-player';
 import { FullscreenStillViewer } from '@/components/fullscreen-still-viewer';
+import { OverlayBackButton } from '@/components/overlay-back-button';
+import { useBackToClose } from '@/hooks/use-back-to-close';
 import dynamic from 'next/dynamic';
 import { analytics } from '@/lib/analytics';
 import Link from 'next/link';
@@ -273,6 +275,12 @@ export default function Home() {
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const [fullscreenStill, setFullscreenStill] = useState<string | null>(null);
   const [activeFilter, setActiveFilter] = useState('all');
+  const closeLightbox = useCallback(() => {
+    setLightboxOpen(false);
+    analytics.track({ name: 'lightbox_close' });
+  }, []);
+  const requestLightboxClose = useBackToClose(lightboxOpen, closeLightbox);
+  const closeFullscreenStill = useCallback(() => setFullscreenStill(null), []);
   const portfolioItemsVisible = useMemo(
     () => portfolioItems.filter(item => item.id !== 'video-11'),
     []
@@ -505,10 +513,7 @@ export default function Home() {
 
       <Lightbox
         open={lightboxOpen}
-        close={() => {
-          setLightboxOpen(false);
-          analytics.track({ name: 'lightbox_close' });
-        }}
+        close={requestLightboxClose}
         index={lightboxIndex}
         slides={allSlides as Slide[]}
         carousel={{ preload: 2 }}
@@ -521,6 +526,13 @@ export default function Home() {
           },
         }}
         render={{
+          buttonClose: () => (
+            <OverlayBackButton
+              key="back"
+              onClick={requestLightboxClose}
+              label="Back to portfolio"
+            />
+          ),
           slideContainer: ({ slide, children }) => (
             <div className="lightbox-portfolio-slide">
               <div className="lightbox-portfolio-media">{children}</div>
@@ -563,7 +575,7 @@ export default function Home() {
         {fullscreenStill ? (
           <FullscreenStillViewer
             src={fullscreenStill}
-            onBack={() => setFullscreenStill(null)}
+            onBack={closeFullscreenStill}
           />
         ) : null}
       </AnimatePresence>

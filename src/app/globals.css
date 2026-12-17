@@ -869,6 +869,56 @@ video::-webkit-media-controls {
   object-fit: contain;
 }
 
+.overlay-back-button {
+  position: fixed;
+  top: max(0.75rem, calc(env(safe-area-inset-top) + 0.5rem));
+  left: max(0.75rem, calc(env(safe-area-inset-left) + 0.5rem));
+  z-index: 10;
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid rgb(255 255 255 / 0.25);
+  border-radius: 9999px;
+  background: rgb(0 0 0 / 0.6);
+  padding: 0 1.1rem 0 0.9rem;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  backdrop-filter: blur(10px);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.overlay-back-button:hover {
+  border-color: color-mix(in oklch, var(--primary) 70%, transparent);
+  background: rgb(255 255 255 / 0.12);
+}
+
+.overlay-back-button:active {
+  transform: scale(0.95);
+}
+
+.overlay-back-button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (min-width: 640px) and (pointer: fine) {
+  .overlay-back-button {
+    top: 1.5rem;
+    left: 1.5rem;
+    min-height: 2.75rem;
+    font-size: 0.8rem;
+  }
+}
+
 .video-fullscreen-controls {
   position: absolute;
   top: 0.75rem;

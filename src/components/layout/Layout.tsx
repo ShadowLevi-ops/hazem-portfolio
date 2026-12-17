@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { SITE_TAGLINE } from '@/lib/site';
 import { Header } from './Header';
@@ -11,6 +12,13 @@ interface LayoutProps {
 }
 
 export const Layout: React.FC<LayoutProps> = ({ children }) => {
+  const pathname = usePathname();
+  if (pathname === '/clip' || pathname.startsWith('/clip/')) {
+    return (
+      <div className="min-h-screen bg-zinc-950 text-zinc-100">{children}</div>
+    );
+  }
+
   return (
     <div className="relative flex min-h-screen flex-col">
       <AnimatedBackground />

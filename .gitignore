@@ -44,3 +44,6 @@ next-env.d.ts
 
 # local media backups
 *_backup.mp4
+
+# cursor local config
+.cursor/

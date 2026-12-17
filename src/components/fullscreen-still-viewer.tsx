@@ -2,6 +2,8 @@
 
 import { useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { OverlayBackButton } from '@/components/overlay-back-button';
+import { useBackToClose } from '@/hooks/use-back-to-close';
 
 /** Fullscreen viewer for a single still, layered above everything (including the lightbox). */
 export function FullscreenStillViewer({
@@ -11,18 +13,20 @@ export function FullscreenStillViewer({
   src: string;
   onBack: () => void;
 }) {
+  const requestBack = useBackToClose(true, onBack);
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         // Capture phase + stopPropagation so a lightbox behind stays open.
         event.stopPropagation();
         event.preventDefault();
-        onBack();
+        requestBack();
       }
     };
     document.addEventListener('keydown', onKeyDown, true);
     return () => document.removeEventListener('keydown', onKeyDown, true);
-  }, [onBack]);
+  }, [requestBack]);
 
   return (
     <motion.div
@@ -33,20 +37,18 @@ export function FullscreenStillViewer({
       transition={{ duration: 0.2 }}
     >
       {/* Click-to-dismiss backdrop; keyboard users close via the Back button or Escape. */}
-      <div className="absolute inset-0" aria-hidden="true" onClick={onBack} />
-      <button
-        type="button"
-        onClick={onBack}
-        className="absolute top-4 left-4 z-10 flex items-center gap-2 rounded-full border border-white/25 bg-black/60 px-4 py-2 text-xs font-semibold tracking-[0.12em] text-white uppercase backdrop-blur-md transition-colors hover:bg-white/15 sm:top-6 sm:left-6 sm:text-sm"
-      >
-        <span aria-hidden="true">←</span> Back
-      </button>
+      <div
+        className="absolute inset-0"
+        aria-hidden="true"
+        onClick={requestBack}
+      />
+      <OverlayBackButton onClick={requestBack} />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={src}
         alt="Still fullscreen"
         draggable={false}
-        className="pointer-events-none relative max-h-[92dvh] max-w-[94vw] rounded-md object-contain shadow-2xl select-none"
+        className="pointer-events-none relative max-h-[calc(100dvh-7rem)] max-w-[94vw] rounded-md object-contain shadow-2xl select-none sm:max-h-[92dvh]"
       />
     </motion.div>
   );
